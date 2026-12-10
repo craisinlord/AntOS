@@ -88,6 +88,25 @@ public final class AntOSSavedDataType {
             }
         }
     }
+    public static void write(MinecraftServer server, String id, CompoundTag data) {
+        Path file = Identifier.fromNamespaceAndPath("antos", id).withSuffix(".dat").resolveAgainst(dataFolder(server.getWorldPath(LevelResource.ROOT)));
+        CompoundTag root = new CompoundTag();
+        root.put("data", data);
+        net.minecraft.nbt.NbtUtils.addCurrentDataVersion(root);
+        Path temp = file.resolveSibling(file.getFileName() + ".writing");
+        try {
+            Files.createDirectories(file.getParent());
+            NbtIo.writeCompressed(root, temp);
+            try {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException exception) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (java.io.IOException exception) {
+            com.craisinlord.antos.AntOS.LOGGER.error("Could not save AntOS saved data {}", id, exception);
+        }
+    }
+
     public static <T extends SavedData> SavedDataType<T> create(String id, Supplier<T> factory,
                                                                  Function<CompoundTag, T> decoder,
                                                                  BiFunction<T, CompoundTag, CompoundTag> encoder) {

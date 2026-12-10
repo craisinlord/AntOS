@@ -427,7 +427,7 @@ public final class MerchantService {
                 AntOS.LOGGER.warn("MERCHANT left wallet {} unchanged during recovery: expected {} or {}, found {}", owner, row.get("before"), row.get("after"), balance);
             }
         }
-        if (changed) server.overworld().getDataStorage().saveAndJoin();
+        if (changed) AntazonServerData.flush(server);
     }
 
     private static boolean settleInventory(ServerPlayer player, JsonObject entry) {

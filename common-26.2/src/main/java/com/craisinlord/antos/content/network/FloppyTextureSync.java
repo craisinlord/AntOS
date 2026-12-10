@@ -14,7 +14,7 @@ import java.util.function.BiConsumer;
 public final class FloppyTextureSync {
     private static final int FULL_SCAN_INTERVAL = 20;
     private static BiConsumer<ServerPlayer, FloppyTextureSyncPayload> sender = (player, payload) -> {};
-    private static MinecraftServer trackedServer;
+    private static java.lang.ref.WeakReference<MinecraftServer> trackedServer = new java.lang.ref.WeakReference<>(null);
     private static String lastMappings;
     private static long lastRevision = Long.MIN_VALUE;
     private static final Set<UUID> sentPlayers = new HashSet<>();
@@ -28,8 +28,8 @@ public final class FloppyTextureSync {
     }
 
     public static void tick(MinecraftServer server) {
-        if (trackedServer != server) {
-            trackedServer = server;
+        if (trackedServer.get() != server) {
+            trackedServer = new java.lang.ref.WeakReference<>(server);
             lastMappings = null;
             lastRevision = Long.MIN_VALUE;
             sentPlayers.clear();

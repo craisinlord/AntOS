@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class DisplaySync {
     private static BiConsumer<ServerPlayer, DisplaySyncPayload> sender = (player, payload) -> {};
     private static final Map<UUID, Long> SENT = new HashMap<>();
-    private static MinecraftServer trackedServer;
+    private static java.lang.ref.WeakReference<MinecraftServer> trackedServer = new java.lang.ref.WeakReference<>(null);
     private static long revision = -1;
     private static byte[] bytes;
     private static long warned = -1;
@@ -31,8 +31,8 @@ public final class DisplaySync {
     }
 
     public static void tick(MinecraftServer server) {
-        if (trackedServer != server) {
-            trackedServer = server;
+        if (trackedServer.get() != server) {
+            trackedServer = new java.lang.ref.WeakReference<>(server);
             SENT.clear();
             revision = -1;
             bytes = null;

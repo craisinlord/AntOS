@@ -53,6 +53,11 @@ public final class AntazonServerData extends SavedData {
         return data;
     }
 
+    public static void flush(MinecraftServer server) {
+        AntazonServerData data = access(server);
+        data.save(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data").resolve(DATA_ID + ".dat").normalize().toFile(), server.registryAccess());
+    }
+
     private record Cached(java.lang.ref.WeakReference<MinecraftServer> server, java.lang.ref.WeakReference<AntazonServerData> data) { }
 
     private static AntazonServerData load(CompoundTag tag, HolderLookup.Provider registries) {

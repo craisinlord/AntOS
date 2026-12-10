@@ -27,7 +27,7 @@ public final class JeiSync {
     private static final Set<UUID> DIRTY = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, PlayerSync> PLAYERS = new HashMap<>();
     private static BiConsumer<ServerPlayer, JeiSyncPayload> sender = (player, payload) -> {};
-    private static MinecraftServer trackedServer;
+    private static java.lang.ref.WeakReference<MinecraftServer> trackedServer = new java.lang.ref.WeakReference<>(null);
     private static JeiIndex.Key key;
     private static JeiIndex.Definitions definitions;
     private static byte[] definitionBytes;
@@ -53,8 +53,8 @@ public final class JeiSync {
     }
 
     public static void tick(MinecraftServer server) {
-        if (trackedServer != server) {
-            trackedServer = server;
+        if (trackedServer.get() != server) {
+            trackedServer = new java.lang.ref.WeakReference<>(server);
             key = null;
             definitions = null;
             definitionBytes = null;

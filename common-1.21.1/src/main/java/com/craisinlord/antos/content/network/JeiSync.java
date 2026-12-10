@@ -1,5 +1,6 @@
 package com.craisinlord.antos.content.network;
 
+import java.lang.ref.WeakReference;
 import com.craisinlord.antos.AntOS;
 import com.craisinlord.antos.content.computer.ComputerAccountLoginEvents;
 import com.craisinlord.antos.content.computer.ComputerTaskCompletionEvents;
@@ -27,7 +28,7 @@ public final class JeiSync {
     private static final Set<UUID> DIRTY = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, PlayerSync> PLAYERS = new HashMap<>();
     private static BiConsumer<ServerPlayer, JeiSyncPayload> sender = (player, payload) -> {};
-    private static MinecraftServer trackedServer;
+    private static WeakReference<MinecraftServer> trackedServer = new WeakReference<>(null);
     private static JeiIndex.Key key;
     private static JeiIndex.Definitions definitions;
     private static byte[] definitionBytes;
@@ -53,8 +54,8 @@ public final class JeiSync {
     }
 
     public static void tick(MinecraftServer server) {
-        if (trackedServer != server) {
-            trackedServer = server;
+        if (trackedServer.get() != server) {
+            trackedServer = new WeakReference<>(server);
             key = null;
             definitions = null;
             definitionBytes = null;

@@ -54,6 +54,16 @@ public final class AntazonServerData extends SavedData {
         return data;
     }
 
+    public static void flush(MinecraftServer server) {
+        AntazonServerData data = access(server);
+        CompoundTag tag;
+        synchronized (data) {
+            tag = data.save(new CompoundTag(), null);
+            data.setDirty(false);
+        }
+        com.craisinlord.antos.content.AntOSSavedDataType.write(server, DATA_ID, tag);
+    }
+
     private record Cached(java.lang.ref.WeakReference<MinecraftServer> server, java.lang.ref.WeakReference<AntazonServerData> data) { }
 
     private static AntazonServerData load(CompoundTag tag, HolderLookup.Provider registries) {
